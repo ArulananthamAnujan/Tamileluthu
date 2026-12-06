@@ -1,4 +1,4 @@
-// Emails class invitations from the school's mailbox. Only the class teacher can send.
+// Emails class invitations from the school's mailbox. Only a teacher of the class can send.
 import { admin, caller, cors, json, siteUrl, UUID } from "../_shared/http.ts";
 import { inviteEmail } from "../_shared/emails.mjs";
 import { EMAIL, mailReady, sendMails } from "../_shared/mail.ts";
@@ -14,7 +14,10 @@ Deno.serve(async (req) => {
     const list = [...new Set(emails.map((e: unknown) => String(e).trim().toLowerCase()).filter((e: string) => EMAIL.test(e)))];
     if (!list.length) return json({ error: "Add at least one valid email address." }, 400);
     if (list.length > 60) return json({ error: "Send up to 60 invitations at a time." }, 400);
-    const { data: cls } = await who.db.from("classes").select("id, name, join_code").eq("id", class_id).eq("teacher_id", who.user.id).maybeSingle();
+    // Any teacher of the class (main or added) may invite; the caller's own row level security decides.
+    const { data: mine } = await who.db.from("class_teachers").select("cls:classes(id, name, join_code)")
+      .eq("class_id", class_id).eq("teacher_id", who.user.id).maybeSingle();
+    const cls = mine?.cls;
     if (!cls) return json({ error: "Only the class teacher can send invitations." }, 403);
     if (!mailReady()) return json({ error: "School email is not set up yet. Use “Copy link” or WhatsApp instead, or ask the admin to add the school mailbox." }, 503);
     const db = admin();

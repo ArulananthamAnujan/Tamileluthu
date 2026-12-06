@@ -4,6 +4,7 @@ import { t } from '../i18n.js';
 import { SITE, schoolName } from '../site.js';
 import { waLink } from '../lib/wa.js';
 import { NeedsSetup } from './Setup.jsx';
+import ClassTeachers from './ClassTeachers.jsx';
 import Icon from '../components/Icon.jsx';
 
 export const joinLink = (code) => `${window.location.origin}/#/join?code=${encodeURIComponent(code)}`;
@@ -13,7 +14,12 @@ const splitEmails = (s) => [...new Set(s.split(/[\s,;]+/).map((e) => e.trim().to
 export default function Invite({ ctx }) {
   if (ctx.role !== 'teacher') return <div className="card"><p>{t('Only teachers can invite students.')}</p></div>;
   if (!ctx.cls) return <NeedsSetup ctx={ctx} />;
-  return <InviteCard cls={ctx.cls} />;
+  return (
+    <div className="stack">
+      <InviteCard cls={ctx.cls} />
+      <ClassTeachers cls={ctx.cls} me={ctx.profile} onChanged={ctx.reload} />
+    </div>
+  );
 }
 
 export function InviteCard({ cls }) {

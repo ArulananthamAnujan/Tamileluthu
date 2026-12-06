@@ -21,8 +21,9 @@ Deno.serve(async (req) => {
     const table = kind === "report" ? "reports" : kind === "assessment" ? "assessments" : "activities";
     const { data: item } = await who.db.from(table).select("*").eq("id", id).maybeSingle();
     if (!item) return json({ error: "Not found." }, 404);
-    const { data: cls } = await who.db.from("classes").select("id, name").eq("id", item.class_id)
-      .eq("teacher_id", who.user.id).maybeSingle();
+    const { data: mine } = await who.db.from("class_teachers").select("cls:classes(id, name)")
+      .eq("class_id", item.class_id).eq("teacher_id", who.user.id).maybeSingle();
+    const cls = mine?.cls;
     if (!cls) return json({ error: "Only the class teacher can send this." }, 403);
     if (item.notified_at && Date.now() - new Date(item.notified_at).getTime() < 10 * 60 * 1000) {
       return json({ error: "Already sent in the last 10 minutes." }, 429);

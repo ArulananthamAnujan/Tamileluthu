@@ -1,6 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { supabase, errText } from '../supabase.js';
-import { useRoster, useParents, callFn } from '../lib/scope.js';
+import { useRoster, useParents, callFn, TEACHERS, teacherNames } from '../lib/scope.js';
 import { t, tl, getLang } from '../i18n.js';
 import WaButton from '../components/Wa.jsx';
 import { siteLink } from '../lib/wa.js';
@@ -42,7 +42,7 @@ function TeacherReports({ ctx }) {
   useEffect(() => { load(); }, [cls.id, term]);
   const byStudent = Object.fromEntries(reports.map((r) => [r.student_id, r]));
 
-  if (preview) return <ReportCard report={preview} studentName={roster.find((s) => s.id === preview.student_id)?.full_name} className={cls.name} teacher={ctx.profile.full_name} onBack={() => setPreview(null)} />;
+  if (preview) return <ReportCard report={preview} studentName={roster.find((s) => s.id === preview.student_id)?.full_name} className={cls.name} teachers={teacherNames(cls).length ? teacherNames(cls) : [ctx.profile.full_name]} onBack={() => setPreview(null)} />;
   if (student) return <ReportEditor ctx={ctx} student={student} term={term.trim()} defaults={def} existing={byStudent[student.id]}
     onBack={() => { setStudent(null); load(); }} onPreview={(r) => { setStudent(null); setPreview(r); load(); }} />;
 
@@ -218,7 +218,7 @@ function PeriodSummary({ studentId, classId, start, end }) {
 }
 
 // Printable report card. Used by teachers (preview), students and parents.
-export function ReportCard({ report, studentName, className, teacher, onBack }) {
+export function ReportCard({ report, studentName, className, teachers = [], onBack }) {
   const d = usePeriod(report.student_id, report.class_id, report.period_start, report.period_end);
   const scored = d?.marks.filter((m) => !m.absent && m.mark != null) || [];
   const avg = scored.length ? Math.round(scored.reduce((s, m) => s + pct(m.mark, m.assessment.max_mark), 0) / scored.length) : null;
@@ -278,7 +278,7 @@ export function ReportCard({ report, studentName, className, teacher, onBack }) 
         {report.next_steps && <section><h3>{t('Next steps')} · அடுத்த படிகள்</h3><p className="pre">{report.next_steps}</p></section>}
         {report.comment && <section><h3>{t('Teacher’s comment')} · ஆசிரியர் கருத்து</h3><p className="pre">{report.comment}</p></section>}
         <footer className="rc-foot small muted">
-          <span>{teacher ? `${t('Teacher')}: ${teacher}` : ''}</span>
+          <span>{teachers.length ? `${teachers.length > 1 ? t('Teachers') : t('Teacher')}: ${teachers.join(', ')}` : ''}</span>
           <span>{report.published_at ? `${t('Issued')} ${fmtDay(report.published_at.slice(0, 10), { day: 'numeric', month: 'long', year: 'numeric' })}` : t('Draft — not yet visible to parents')}</span>
         </footer>
       </article>
@@ -295,10 +295,10 @@ function MyReports({ ctx }) {
   const [list, setList] = useState(null);
   const [open, setOpen] = useState(null);
   useEffect(() => {
-    supabase.from('reports').select('*, class:classes(name, teacher:profiles!classes_teacher_id_fkey(full_name))').eq('student_id', ctx.studentId)
+    supabase.from('reports').select(`*, class:classes(name, teacher_id, ${TEACHERS})`).eq('student_id', ctx.studentId)
       .order('published_at', { ascending: false }).then(({ data }) => setList(data || []));
   }, [ctx.studentId]);
-  if (open) return <ReportCard report={open} studentName={ctx.studentName} className={open.class?.name} teacher={open.class?.teacher?.full_name} onBack={() => setOpen(null)} />;
+  if (open) return <ReportCard report={open} studentName={ctx.studentName} className={open.class?.name} teachers={teacherNames(open.class)} onBack={() => setOpen(null)} />;
   return (
     <div className="stack">
       <h2 className="title">{t('Reports')} <span className="ta">· அறிக்கைகள்</span>{ctx.role === 'parent' ? ` — ${ctx.studentName}` : ''}</h2>

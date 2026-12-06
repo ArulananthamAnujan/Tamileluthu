@@ -34,6 +34,14 @@ When the post type is **Homework**, the diary form has a box called **This week'
 
 Fill in only the parts that apply; a post with only these parts gets the title "This week's homework" by itself. Students and parents see the three parts as boxes on the post. The presenter's own box is highlighted, and the presenter and their parents get a notification. The parts are also included in the WhatsApp share text and in emails to parents.
 
+### Several teachers in one class
+A class can have more than one teacher, for example when two teachers share a class or take turns each week.
+- **Add a teacher**: on the teacher's home screen (or **Invite students**), under **Teachers of this class**, type the other teacher's email and press **Add teacher**. They must already have a teacher account, so the admin adds their email under **Admin → Teachers** first and they sign up. They get a notification and the class appears in their class list.
+- **What added teachers can do**: everything in the class — diary, attendance, marks, reports, listening, practice games, documents, invitations, parents' WhatsApp numbers and comments on students' writing. They see each other's posts and marks.
+- **Main teacher**: the teacher who created the class. Only they rename or delete it, and only they (or the admin) add and remove teachers. An added teacher can press **Leave class** at any time.
+- **Admin**: under **Admin → Overview → All classes**, press **Teachers** next to a class to add or remove teachers, or to move the class to another main teacher. Moving it takes it away from the old main teacher; added teachers stay. Removing a teacher's email under **Admin → Teachers** also takes them out of the classes they were added to.
+- Students and parents see the names of all the class's teachers, and report cards list them all.
+
 ### Documents shared with classes (batches)
 Open **Documents** to give students files that are not tied to one homework post, such as a workbook or notes.
 - **Share a document**: choose one or more files (PDF, Word, PowerPoint, Excel, pictures or audio; 25 MB each), tick the classes that should get them, and press **Upload and share**. Students and parents get a notification.
@@ -176,6 +184,7 @@ Test with `sk_test_` keys and card `4242 4242 4242 4242` before going live.
    - `supabase/migrations/20261116000000_practice_editor.sql`: lets admins edit games and add their own from the website
    - `supabase/migrations/20261117000000_documents.sql`: the Documents section (share a file with one or more classes)
    - `supabase/migrations/20261118000000_weekly_homework.sql`: copy writing, reading comprehension and the weekly presenter on homework posts. Redeploy `notify-parents` with it
+   - `supabase/migrations/20261206000000_class_teachers.sql`: several teachers in one class (main teacher plus added teachers). Run it before uploading the new website, and redeploy `send-invites` and `notify-parents` with it
 2. **First admin (principal).** Run this once with their email:
    ```sql
    insert into public.teacher_emails(email, is_admin) values ('principal@yourschool.org', true)
@@ -203,7 +212,7 @@ Test with `sk_test_` keys and card `4242 4242 4242 4242` before going live.
 7. **Build and upload** (see the Hostinger steps below). Optional `.env` values: `VITE_PHONE_COUNTRY` (default `61`, used to turn 04xx numbers into WhatsApp links), plus fallbacks for the name and contact.
 8. **Before inviting families,** review `src/pages/Info.jsx` (Privacy, Terms & refunds) with your school committee, and have a Tamil teacher review the wording in `src/ta.js`.
 
-Privacy for the new sections is enforced by the database like everything else: a teacher only sees and writes records for students in their own classes; students and parents only see their own child's attendance, marks and reports, and only after the teacher publishes marks and reports. Paper files are in a private bucket and can be downloaded only by the seller, buyers, or anyone signed in for free items. Parent email addresses are never sent to the website. Homework files are in a private bucket, one folder per class. Practice games are visible only to admins until shared, and scores only to the student, their parents, the class teacher and admins. Tests: `tests/security.sql`, `tests/portal.sql`, `tests/admin.sql`, `tests/practice.sql` and `tests/documents.sql` (database rules, all rolled back) and `node --test tests/*.test.mjs`.
+Privacy for the new sections is enforced by the database like everything else: a teacher (main or added) only sees and writes records for students in the classes they teach; students and parents only see their own child's attendance, marks and reports, and only after the teacher publishes marks and reports. Paper files are in a private bucket and can be downloaded only by the seller, buyers, or anyone signed in for free items. Parent email addresses are never sent to the website. Homework files are in a private bucket, one folder per class. Practice games are visible only to admins until shared, and scores only to the student, their parents, the class teacher and admins. Tests: `tests/security.sql`, `tests/portal.sql`, `tests/admin.sql`, `tests/practice.sql`, `tests/documents.sql` and `tests/class_teachers.sql` (database rules, all rolled back) and `node --test tests/*.test.mjs`.
 
 ---
 
@@ -349,7 +358,7 @@ src/categories.js                     the mistake categories (same as the class 
 
 - **What counts as a mistake / the wording of rules**: edit `checkPrompt` in `supabase/functions/check-writing/index.ts`, then run `supabase functions deploy check-writing` again.
 - **Handwriting reading**: edit `transcribePrompt` in the same file. It is told to copy mistakes exactly and never correct them.
-- **Add another teacher**: add their email to `teacher_emails` (step 1.3).
+- **Add another teacher**: add their email to `teacher_emails` (step 1.3). To give a class a second teacher, see *Several teachers in one class*.
 
 ---
 

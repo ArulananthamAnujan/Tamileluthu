@@ -6,6 +6,8 @@ import { downloadCsv } from '../lib/csv.js';
 import { loadSettings } from '../lib/settings.js';
 import { SITE } from '../site.js';
 import { money, useHash, go } from '../lib/util.js';
+import { TEACHERS, teacherNames } from '../lib/scope.js';
+import ClassTeachers from './ClassTeachers.jsx';
 
 // Principal / school admin: whole-school overview, teachers, and school details.
 export default function Admin({ ctx, onSettings }) {
@@ -35,7 +37,7 @@ export default function Admin({ ctx, onSettings }) {
           <button onClick={() => go('practice?tab=library')}>{t('Practice games')} ↗</button>
         </div>
       </div>
-      {tab === 'overview' && <Overview />}
+      {tab === 'overview' && <Overview me={ctx.profile} />}
       {tab === 'approvals' && <Approvals onCount={setWaiting} />}
       {tab === 'staff' && <Staff me={ctx.profile} />}
       {tab === 'subs' && <Subs />}
@@ -44,7 +46,7 @@ export default function Admin({ ctx, onSettings }) {
   );
 }
 
-function Overview() {
+function Overview({ me }) {
   const [rows, setRows] = useState(null);
   const [totals, setTotals] = useState({ students: 0, parents: 0 });
   const [move, setMove] = useState({ id: null, email: '' });
@@ -53,7 +55,7 @@ function Overview() {
   async function load() {
     const since = addDays(isoDay(), -30);
     const [c, m, l, a, d] = await Promise.all([
-      supabase.from('classes').select('id, name, join_code, teacher:profiles!classes_teacher_id_fkey(full_name)').order('name'),
+      supabase.from('classes').select(`id, name, join_code, teacher_id, ${TEACHERS}`).order('name'),
       supabase.from('class_members').select('class_id, student_id'),
       supabase.from('parent_links').select('parent_id, student_id'),
       supabase.from('attendance').select('class_id, status').gte('on_date', since),
@@ -79,12 +81,12 @@ function Overview() {
     e.preventDefault(); setMsg('');
     const { data, error } = await supabase.rpc('admin_reassign_class', { cid: move.id, teacher_email: move.email });
     if (error) { setMsg(errText(error)); return; }
-    setMsg(t('Class moved to {name}.', { name: data })); setMove({ id: null, email: '' }); load();
+    setMsg(t('Class moved to {name}.', { name: data })); setMove({ id: move.id, email: '' }); load();
   }
   function exportCsv() {
     downloadCsv(`school-overview-${isoDay()}.csv`, [
-      [t('Class'), t('Teacher'), t('Students'), t('With a parent linked'), t('Attendance (30 days)'), t('Last diary post')],
-      ...(rows || []).map((r) => [r.name, r.teacher?.full_name || '', r.students, r.withParent, r.rate ?? '', r.lastPost || '']),
+      [t('Class'), t('Teachers'), t('Students'), t('With a parent linked'), t('Attendance (30 days)'), t('Last diary post')],
+      ...(rows || []).map((r) => [r.name, teacherNames(r).join(', '), r.students, r.withParent, r.rate ?? '', r.lastPost || '']),
     ]);
   }
 
@@ -102,32 +104,37 @@ function Overview() {
         {msg && <p className="small" role="status">{msg}</p>}
         <div className="tablewrap">
           <table className="table">
-            <thead><tr><th>{t('Class')}</th><th>{t('Teacher')}</th><th className="num">{t('Students')}</th><th className="num">{t('With a parent linked')}</th><th className="num">{t('Attendance (30 days)')}</th><th>{t('Last diary post')}</th><th></th></tr></thead>
+            <thead><tr><th>{t('Class')}</th><th>{t('Teachers')}</th><th className="num">{t('Students')}</th><th className="num">{t('With a parent linked')}</th><th className="num">{t('Attendance (30 days)')}</th><th>{t('Last diary post')}</th><th></th></tr></thead>
             <tbody>{rows.map((r) => (
               <React.Fragment key={r.id}>
                 <tr>
                   <td><b>{r.name}</b><div className="small muted">{t('Code')} {r.join_code}</div></td>
-                  <td>{r.teacher?.full_name || '–'}</td>
+                  <td>{teacherNames(r).join(', ') || '–'}</td>
                   <td className="num">{r.students}</td>
                   <td className={'num' + (r.students && r.withParent < r.students ? ' bad' : '')}>{r.withParent}/{r.students}</td>
                   <td className={'num' + (r.rate != null && r.rate < 80 ? ' bad' : '')}>{r.rate == null ? '–' : `${r.rate}%`}</td>
                   <td>{r.lastPost ? fmtDay(r.lastPost) : '–'}</td>
-                  <td><button className="btn small" onClick={() => setMove({ id: r.id, email: '' })}>{t('Change teacher')}</button></td>
+                  <td><button className="btn small" aria-expanded={move.id === r.id} onClick={() => { setMsg(''); setMove(move.id === r.id ? { id: null, email: '' } : { id: r.id, email: '' }); }}>{t('Teachers')}</button></td>
                 </tr>
                 {move.id === r.id && (
                   <tr><td colSpan={7}>
-                    <form className="row wrap" onSubmit={reassign}>
-                      <input type="email" required value={move.email} onChange={(e) => setMove({ ...move, email: e.target.value })} placeholder={t('New teacher’s email')} className="grow" />
-                      <button className="btn small primary">{t('Move class')}</button>
-                      <button type="button" className="btn small" onClick={() => setMove({ id: null, email: '' })}>{t('Cancel')}</button>
-                    </form>
+                    <div className="stack">
+                      <ClassTeachers cls={r} me={me} admin bare onChanged={load} />
+                      <p className="label">{t('Change main teacher')}</p>
+                      <form className="row wrap" onSubmit={reassign}>
+                        <input type="email" required value={move.email} onChange={(e) => setMove({ ...move, email: e.target.value })} placeholder={t('New teacher’s email')} className="grow" />
+                        <button className="btn small primary">{t('Move class')}</button>
+                        <button type="button" className="btn small" onClick={() => setMove({ id: null, email: '' })}>{t('Close')}</button>
+                      </form>
+                      <p className="muted small">{t('Moving the class makes that teacher its main teacher and takes it away from the current main teacher. Added teachers stay.')}</p>
+                    </div>
                   </td></tr>
                 )}
               </React.Fragment>
             ))}</tbody>
           </table>
         </div>
-        <p className="muted small">{t('As admin you can see every class’s records. Only the class teacher writes the diary, attendance, marks and reports.')}</p>
+        <p className="muted small">{t('As admin you can see every class’s records. Only the class’s teachers write the diary, attendance, marks and reports.')}</p>
       </section>
     </>
   );

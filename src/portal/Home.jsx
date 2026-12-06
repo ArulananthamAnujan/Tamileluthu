@@ -7,6 +7,7 @@ import { t, tl, getLang } from '../i18n.js';
 import { siteLink } from '../lib/wa.js';
 import ActivityList, { activityText } from './ActivityList.jsx';
 import { NeedsSetup, NewClass } from './Setup.jsx';
+import ClassTeachers from './ClassTeachers.jsx';
 import Icon from '../components/Icon.jsx';
 import WaButton from '../components/Wa.jsx';
 
@@ -104,6 +105,7 @@ function TeacherHome({ ctx }) {
               ))}</ul>
             )}
           </section>
+          <ClassTeachers cls={cls} me={ctx.profile} onChanged={ctx.reload} />
           {drafts.length > 0 && (
             <section className="card">
               <h3>{t('Marks not yet sent to parents')}</h3>

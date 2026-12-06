@@ -7,6 +7,7 @@ import SubmissionView from '../components/SubmissionView.jsx';
 import Progress from '../components/Progress.jsx';
 import NewSubmission from '../components/NewSubmission.jsx';
 import Icon from '../components/Icon.jsx';
+import { teachingClasses } from '../lib/scope.js';
 
 const remembered = () => { try { return localStorage.getItem('tt-teacher-tab') || 'class'; } catch { return 'class'; } };
 
@@ -37,9 +38,9 @@ function MyChecks({ profile }) {
   }
   useEffect(() => {
     load();
-    supabase.from('classes').select('id, class_members(student:profiles(id, full_name))').eq('teacher_id', profile.id).then(({ data }) => {
+    teachingClasses(profile.id, 'id, class_members(student:profiles(id, full_name))').then((data) => {
       const seen = new Map();
-      (data || []).forEach((c) => (c.class_members || []).forEach((m) => m.student && seen.set(m.student.id, m.student)));
+      data.forEach((c) => (c.class_members || []).forEach((m) => m.student && seen.set(m.student.id, m.student)));
       setRoster([...seen.values()].sort((a, b) => a.full_name.localeCompare(b.full_name)));
     });
   }, []);
@@ -84,9 +85,9 @@ function ClassWriting({ profile }) {
   const [msg, setMsg] = useState('');
 
   async function loadClasses() {
-    const { data } = await supabase.from('classes').select('*').eq('teacher_id', profile.id).order('created_at');
-    setClasses(data || []);
-    setCls((c) => (c && (data || []).find((x) => x.id === c.id)) || (data || [])[0] || null);
+    const data = await teachingClasses(profile.id);
+    setClasses(data);
+    setCls((c) => (c && data.find((x) => x.id === c.id)) || data[0] || null);
   }
   useEffect(() => { loadClasses(); }, []);
 

@@ -4,6 +4,7 @@ import { t, useLang, setLang } from '../i18n.js';
 import { SITE } from '../site.js';
 import { siteLink } from '../lib/wa.js';
 import { JoinClass, LinkChild } from './Setup.jsx';
+import { teacherNames } from '../lib/scope.js';
 import WaButton from '../components/Wa.jsx';
 
 const PHONE = /^\+?[0-9][0-9 ()-]{5,19}$/;
@@ -103,7 +104,7 @@ export default function Account({ ctx, setProfile }) {
             <section className="card">
               <h3>{t('My classes')}</h3>
               {ctx.scope.classes.length
-                ? <ul className="plain">{ctx.scope.classes.map((c) => <li key={c.id}><b>{c.name}</b>{c.teacher?.full_name ? ` · ${c.teacher.full_name}` : ''}</li>)}</ul>
+                ? <ul className="plain">{ctx.scope.classes.map((c) => <li key={c.id}><b>{c.name}</b>{teacherNames(c).length ? ` · ${teacherNames(c).join(', ')}` : ''}</li>)}</ul>
                 : <p className="muted small">{t('Join your class so your teacher can see your work.')}</p>}
               <JoinClass onDone={ctx.reload} />
             </section>

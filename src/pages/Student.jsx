@@ -8,6 +8,7 @@ import Progress from '../components/Progress.jsx';
 import { useAccess } from '../portal/Subscription.jsx';
 import Icon from '../components/Icon.jsx';
 import { iosApp } from '../lib/device.js';
+import { TEACHERS, teacherNames } from '../lib/scope.js';
 
 export default function Student({ profile, setProfile }) {
   const [subs, setSubs] = useState([]);
@@ -20,7 +21,7 @@ export default function Student({ profile, setProfile }) {
   async function load() {
     const [s, c, p] = await Promise.all([
       supabase.from('submissions').select('*').or(`student_id.eq.${profile.id},for_student.eq.${profile.id}`).order('created_at', { ascending: false }),
-      supabase.from('class_members').select('class_id, classes(name, teacher:profiles!classes_teacher_id_fkey(full_name))').eq('student_id', profile.id),
+      supabase.from('class_members').select(`class_id, classes(name, teacher_id, ${TEACHERS})`).eq('student_id', profile.id),
       supabase.from('parent_links').select('parent_id, parent:profiles!parent_links_parent_id_fkey(full_name)').eq('student_id', profile.id),
     ]);
     setSubs(s.data || []); setClasses(c.data || []); setParents(p.data || []);
@@ -63,7 +64,7 @@ export default function Student({ profile, setProfile }) {
           <section className="card">
             <h3>{t('My class')}</h3>
             {classes.length
-              ? <ul className="plain">{classes.map((c) => <li key={c.class_id}><b>{c.classes?.name}</b>{c.classes?.teacher?.full_name ? ` · ${c.classes.teacher.full_name}` : ''}</li>)}</ul>
+              ? <ul className="plain">{classes.map((c) => <li key={c.class_id}><b>{c.classes?.name}</b>{teacherNames(c.classes).length ? ` · ${teacherNames(c.classes).join(', ')}` : ''}</li>)}</ul>
               : <p className="muted small">{t('Join your class so your teacher can see your work.')}</p>}
             <form className="row" onSubmit={join}>
               <input id="classcode" className="code" value={code} onChange={(e) => setCode(e.target.value)} placeholder={t('Class code')} maxLength={6} />
