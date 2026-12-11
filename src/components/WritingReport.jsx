@@ -24,6 +24,8 @@ export function reportText(sub, name, limit = 3500) {
     sub.question ? `${t('Question')}: ${sub.question}` : '',
     e.question_feedback || '',
     e.inferred_question ? `→ ${e.inferred_question}` : '',
+    e.task?.tone ? `${t('Tone needed')}: ${e.task.tone}${e.task.feelings?.length ? ` · ${t('Feelings to convey')}: ${e.task.feelings.join(', ')}` : ''}` : '',
+    e.tone_feeling?.feedback ? `*${t('Tone and feeling')} · உணர்வும் தொனியும்*\n${e.tone_feeling.feedback}` : '',
     ...SECTIONS.flatMap(([k, en, ta]) => {
       const x = e.sections?.[k];
       return x ? [`*${en} · ${ta}*`, ...(x.improvements || []).map((i) => `- ${i}`)] : [];

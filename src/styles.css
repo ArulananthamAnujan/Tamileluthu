@@ -857,3 +857,28 @@ html[lang="ta"] .essay h4{font-family:var(--f-ta)}
 .weekly{border:1px solid var(--rule);border-radius:10px;padding:10px 12px 12px;margin:0;display:flex;flex-direction:column;gap:10px;min-width:0}
 .weekly legend{font-size:13px;font-weight:600;color:var(--muted);padding:0 6px}
 .weekly select{max-width:100%}
+/* Examiner's feedback: what the question asks for, and tone and feeling */
+.task-grid{display:grid;grid-template-columns:max-content minmax(0,1fr);gap:6px 14px;margin:0}
+.task-grid dt{font-weight:600;font-size:13.5px;color:var(--muted)}
+.task-grid dd{margin:0}
+.feel-chips{display:flex;flex-wrap:wrap;gap:6px}
+.points{list-style:none;padding:0;margin:0;display:flex;flex-direction:column;gap:8px;font-size:14.5px}
+.points li{display:flex;gap:10px;align-items:flex-start}
+.points li>span:last-child{display:flex;flex-direction:column;gap:2px;min-width:0}
+.points q{font-family:var(--f-ta);font-size:15px}
+.pstat{flex:none;font-size:11.5px;font-weight:700;border-radius:999px;padding:2px 9px;margin-top:2px;white-space:nowrap}
+.pstat.covered,.pstat.shown{background:color-mix(in srgb,var(--ok) 14%,var(--paper));color:var(--ok)}
+.pstat.partly,.pstat.weak{background:var(--sandhi-bg);color:var(--sandhi)}
+.pstat.missing{background:var(--bad-bg);color:var(--bad)}
+.essay-block.tone{border-left:5px solid var(--muted);border-radius:14px;padding:14px 16px;display:flex;flex-direction:column;gap:8px;background:color-mix(in srgb,var(--muted) 6%,var(--paper))}
+.essay-block.tone.yes{border-left-color:var(--ok)}
+.essay-block.tone.part{border-left-color:var(--sandhi)}
+.essay-block.tone.no{border-left-color:var(--bad)}
+.tmatch b{font-size:15px}
+.slips{list-style:none;padding:0;margin:0;display:flex;flex-direction:column;gap:10px}
+.slips li{display:flex;flex-direction:column;gap:3px;border:1px solid var(--rule);border-radius:12px;padding:8px 12px;background:var(--paper)}
+.slip-quote{font-family:var(--f-ta);font-size:15px;text-decoration:line-through;text-decoration-color:var(--bad)}
+.slip-better{font-family:var(--f-ta);font-size:15.5px;color:var(--ok);display:flex;gap:6px;align-items:flex-start}
+.slip-better .icon{margin-top:5px;flex:none}
+@media (max-width:600px){.task-grid{grid-template-columns:1fr}.task-grid dd{margin-bottom:4px}.points li{flex-direction:column;gap:4px}}
+@media print{.essay-block.tone,.slips li{break-inside:avoid}.pstat{-webkit-print-color-adjust:exact;print-color-adjust:exact}}

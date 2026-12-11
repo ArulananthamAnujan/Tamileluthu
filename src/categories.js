@@ -28,6 +28,7 @@ export const CATS = {
   word_choice: { g: 'style', label: 'Word choice' },
   spacing: { g: 'spell', label: 'Word spacing' },
   sentence: { g: 'gram', label: 'Sentence structure' },
+  tone: { g: 'style', label: 'Tone' },
 };
 
 export const catOf = (i) => CATS[i?.category] || { g: 'gram', label: 'Grammar' };

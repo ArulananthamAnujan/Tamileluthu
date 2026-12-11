@@ -124,11 +124,13 @@ Teachers can open **திருத்தி → Check writing myself**, type an
 Every check now gives two kinds of feedback:
 1. **An examiner's assessment**, marked against **Sri Lankan written Tamil** by default (change it under Admin → School details → *Marking standard*):
    - **Question check.** If the student typed the question, it says whether the essay *answers*, *partly answers* or *does not answer* it, and why. If not, it says what kind of question the essay seems to answer and asks the student to confirm it (**Yes, that is my question**) or type the real one. The essay is then marked again.
+   - **What the question asks for.** Like a Tamil teacher, it first works out what the question needs: the purpose, the reader, formal or informal style, the **tone** (for example respectful and persuasive for a letter to the principal, warm for a letter to a friend) and the **feelings** the writing must carry (gratitude, sympathy, joy, regret…). It then ticks off each thing the question asks for as covered, partly covered or missing.
+   - **Tone and feeling.** Whether the writing actually has that tone and makes the reader feel those feelings, quoting the student's words; where the tone slips (for example a request to the principal that reads like an order) with a better way to say it in Tamil; and how to show a feeling instead of just naming it.
    - **Introduction, body and conclusion**: what the student actually wrote, what works, what to improve, and a model sentence in Tamil. A missing section is flagged.
-   - **Practice mark out of 25**: five criteria marked out of 5 (answering the question, structure, language accuracy, vocabulary, text type and register), with a percentage and grade. It is clearly labelled as a practice mark, not an official one.
-   - Text-type feedback, overall comment, next steps and useful Tamil phrases.
-   - **A model rewrite**: the student's own ideas rewritten as a top-grade answer in Sri Lankan written Tamil, with the key improvements explained.
-2. **Line-by-line corrections** from a professor-level proof-read: up to 120, covering every small error (spelling, ஒற்று/புணர்ச்சி, agreement, case endings, tense, punctuation, spacing, word choice, sentence structure, spoken Sri Lankan forms such as வாறன் → வருகிறேன்), judged by the same standard, so correct Sri Lankan forms (பாடசாலை, பரீட்சை, வைத்தியசாலை, கதைத்தல்…) are never marked wrong.
+   - **Practice mark out of 30**: six criteria marked out of 5 (answering the question, tone and feeling, structure, vocabulary, language accuracy, text type and register), with a percentage and grade. The marks follow the findings: the wrong tone for the reader keeps *tone and feeling* at 2 or below, and a missing point keeps *answering the question* at 3 or below. Essays checked before this change keep their old mark out of 25. It is clearly labelled as a practice mark, not an official one.
+   - Text-type feedback, an end-of-paper comment written the way a teacher would, next steps and useful Tamil phrases (including phrases for the tone and feelings the task needs).
+   - **A model rewrite**: the student's own ideas rewritten as a top-grade answer in Sri Lankan written Tamil, in the tone and with the feelings the question needs, with the key improvements explained.
+2. **Line-by-line corrections** from a professor-level proof-read: up to 120, covering every small error (spelling, ஒற்று/புணர்ச்சி, agreement, case endings, tense, punctuation, spacing, word choice, sentence structure, spoken Sri Lankan forms such as வாறன் → வருகிறேன், and wording whose tone does not suit the reader, such as தாருங்கள் → வழங்குமாறு பணிவுடன் கேட்டுக்கொள்கிறேன் in a letter to the principal), judged by the same standard, so correct Sri Lankan forms (பாடசாலை, பரீட்சை, வைத்தியசாலை, கதைத்தல்…) are never marked wrong.
 
 Students choose **English or Tamil** for the feedback when they upload. The assessment also appears in the downloadable PDF report, the WhatsApp text and the emailed report.
 
@@ -294,6 +296,7 @@ supabase functions deploy check-writing
 Optional settings:
 - `supabase secrets set AI_MODEL=<model ID>`: use a different AI model, e.g. a larger one for the most careful checking (slower and dearer). A balanced default is built in.
 - `supabase secrets set AI_EFFORT=high`: deeper checking (`low`/`medium`/`high`). The default is `medium`, which keeps photo checks well within the time limit.
+- `supabase secrets set AI_ASSESS_EFFORT=high`: how hard the examiner's marking (question, tone and feeling, marks) thinks. It follows `AI_EFFORT` unless set. `high` gives more careful marking but takes longer; on the Supabase free plan (150-second limit), check that long photo essays still finish.
 - `supabase secrets set AI_CHECK_EFFORT=xhigh`: how hard the line-by-line correction pass thinks (default `high`, so it catches the small mistakes). If checks of long multi-page essays time out on the Supabase free plan (150-second limit), set it to `medium` or upgrade to Pro (400 seconds).
 
 Projects already set up with the older secret names (`ANTHROPIC_API_KEY` and so on) keep working; you don't need to change them.
