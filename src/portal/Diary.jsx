@@ -7,7 +7,7 @@ import ActivityList, { activityText } from './ActivityList.jsx';
 import { t, tl } from '../i18n.js';
 import WaButton from '../components/Wa.jsx';
 import { NeedsSetup } from './Setup.jsx';
-import { youtubeId, youtubeWatchUrl, FILE_TYPES, FILE_ACCEPT, MAX_FILE_BYTES, MAX_FILES, fileExt, fmtSize } from '../lib/media.js';
+import { youtubeId, youtubeWatchUrl, FILE_TYPES, FILE_ACCEPT, MAX_FILE_BYTES, MAX_FILE_MB, MAX_FILES, fileExt, fmtSize } from '../lib/media.js';
 
 const blank = () => ({ kind: 'homework', title: '', body: '', link_url: '', video_url: '', attachments: [], copy_work: '', reading_work: '', presenter_id: '', presentation_topic: '', on_date: isoDay(), due_on: addDays(isoDay(), 7) });
 
@@ -60,7 +60,7 @@ export default function Diary({ ctx }) {
     setMsg('');
     for (const f of picked) {
       if (!FILE_TYPES[fileExt(f.name)]) { setMsg(t('“{name}” cannot be attached. Use PDF, Word, PowerPoint, Excel, a picture or audio.', { name: f.name })); continue; }
-      if (f.size > MAX_FILE_BYTES) { setMsg(t('“{name}” is larger than 25 MB.', { name: f.name })); continue; }
+      if (f.size > MAX_FILE_BYTES) { setMsg(t('“{name}” is larger than {mb} MB.', { name: f.name, mb: MAX_FILE_MB })); continue; }
       ok.push(f);
     }
     const room = MAX_FILES - form.attachments.length - files.length;
@@ -211,7 +211,7 @@ export default function Diary({ ctx }) {
                   <label className="btn small addfile">{t('Add files')}
                     <input type="file" multiple accept={FILE_ACCEPT} onChange={(e) => { addFiles(e.target.files); e.target.value = ''; }} />
                   </label>
-                  <span className="small muted">{t('PDF, Word, PowerPoint, Excel, pictures or audio. Up to {n} files, 25 MB each.', { n: MAX_FILES })}</span>
+                  <span className="small muted">{t('PDF, Word, PowerPoint, Excel, pictures or audio. Up to {n} files, {mb} MB each.', { n: MAX_FILES, mb: MAX_FILE_MB })}</span>
                 </div>
                 <div className="row wrap">
                   <label className="field">{t('Date')}<input type="date" value={form.on_date} onChange={set('on_date')} required /></label>

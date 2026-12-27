@@ -36,7 +36,10 @@ export const FILE_TYPES = {
   m4a: 'audio/mp4',
 };
 export const FILE_ACCEPT = Object.keys(FILE_TYPES).map((e) => '.' + e).join(',');
-export const MAX_FILE_BYTES = 25 * 1024 * 1024;
+// Largest file a teacher can upload (homework, Documents, shop papers). The storage buckets
+// allow the same; Supabase's own project limit (Storage → Settings) must be at least this.
+export const MAX_FILE_MB = 100;
+export const MAX_FILE_BYTES = MAX_FILE_MB * 1024 * 1024;
 export const MAX_FILES = 8;
 
 export const fileExt = (name) => { const m = /\.([a-z0-9]+)$/i.exec(name || ''); return m ? m[1].toLowerCase() : ''; };

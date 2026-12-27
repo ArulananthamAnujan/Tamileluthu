@@ -21,7 +21,7 @@ Everything is available in **English and Tamil** (globe button in the header; ea
 
 ### Homework files and YouTube videos
 In **Diary → Post to the diary**, a teacher can:
-- **Add files**: PDF, Word, PowerPoint, Excel, pictures (JPG, PNG) or audio (MP3, M4A). Up to 8 files on a post, 25 MB each. Files are private: only that class, its parents and school admins can open them.
+- **Add files**: PDF, Word, PowerPoint, Excel, pictures (JPG, PNG) or audio (MP3, M4A). Up to 8 files on a post, 100 MB each (see *Large files* below). Files are private: only that class, its parents and school admins can open them.
 - **Add a YouTube video**: paste the link from YouTube's Share button. The video plays inside the diary, and there is always an **Open on YouTube** link under it in case a phone will not play it in the page. YouTube links in the Listening section play in the page too.
 
 Students and parents open the files and watch the video from the diary or the Today page. Removing a file from a post, or deleting the post, deletes the file from storage.
@@ -44,7 +44,7 @@ A class can have more than one teacher, for example when two teachers share a cl
 
 ### Documents shared with classes (batches)
 Open **Documents** to give students files that are not tied to one homework post, such as a workbook or notes.
-- **Share a document**: choose one or more files (PDF, Word, PowerPoint, Excel, pictures or audio; 25 MB each), tick the classes that should get them, and press **Upload and share**. Students and parents get a notification.
+- **Share a document**: choose one or more files (PDF, Word, PowerPoint, Excel, pictures or audio; 100 MB each), tick the classes that should get them, and press **Upload and share**. Students and parents get a notification.
 - **Share with another batch later**: under **My documents**, tick another class next to the document. Nothing is uploaded again. Untick a class to take the document back from it, or use **Share with all classes**.
 - **Rename** changes the title and note; **Delete** removes the document from every class.
 - A teacher shares with their own classes. A school admin can share with any class in the school.
@@ -117,6 +117,9 @@ Use port **465**: Supabase blocks 25 and 587. Gmail allows about 500 emails a da
 
 Even without any setup, teachers can use **“Open in my email app”** (invites and writing reports), which opens their own Gmail/Outlook with everything written in.
 
+### Large files (homework, Documents, papers)
+Teachers can upload files of up to **100 MB** each. Supabase has its own limit on top of this: open **Supabase → Storage → Settings → Upload file size limit** and set it to at least **100 MB**. On Supabase's **Free plan** the most it allows is **50 MB** per file, so bigger files need the **Pro plan**. If a file is too big, the app says so and points here. Run `supabase/migrations/20261227000000_larger_files.sql` once to raise the app's own folders to 100 MB.
+
 ### Teachers checking writing themselves
 Teachers can open **திருத்தி → Check writing myself**, type any student's name (with or without an account), and photograph or paste the work. The result is private to the teacher. **Report · PDF · Share** gives a printable report to download as a PDF, send on WhatsApp, open in your own email app, or send from the school mailbox.
 
@@ -187,6 +190,7 @@ Test with `sk_test_` keys and card `4242 4242 4242 4242` before going live.
    - `supabase/migrations/20261117000000_documents.sql`: the Documents section (share a file with one or more classes)
    - `supabase/migrations/20261118000000_weekly_homework.sql`: copy writing, reading comprehension and the weekly presenter on homework posts. Redeploy `notify-parents` with it
    - `supabase/migrations/20261206000000_class_teachers.sql`: several teachers in one class (main teacher plus added teachers). Run it before uploading the new website, and redeploy `send-invites` and `notify-parents` with it
+   - `supabase/migrations/20261227000000_larger_files.sql`: homework files, Documents and shop papers up to 100 MB each (also raise Supabase → Storage → Settings → Upload file size limit)
 2. **First admin (principal).** Run this once with their email:
    ```sql
    insert into public.teacher_emails(email, is_admin) values ('principal@yourschool.org', true)

@@ -7,6 +7,7 @@ import { t, tl } from '../i18n.js';
 import WaButton from '../components/Wa.jsx';
 import { siteLink } from '../lib/wa.js';
 import { iosApp } from '../lib/device.js';
+import { MAX_FILE_BYTES, MAX_FILE_MB } from '../lib/media.js';
 
 const PUBLIC_COLS = 'id, title, description, author, level, kind, price_cents, currency, external_url, active, seller_id, created_at';
 const EXT = { 'application/pdf': 'pdf', 'audio/mpeg': 'mp3', 'audio/mp4': 'm4a', 'audio/x-m4a': 'm4a', 'application/zip': 'zip',
@@ -172,7 +173,7 @@ function Seller({ ctx, onChange }) {
     if (file) {
       const ext = EXT[file.type];
       if (!ext) { setMsg(t('Upload a PDF, MP3, M4A, ZIP or Word (.docx) file.')); setBusy(false); return; }
-      if (file.size > 50 * 1024 * 1024) { setMsg(t('Files must be under 50 MB.')); setBusy(false); return; }
+      if (file.size > MAX_FILE_BYTES) { setMsg(t('Files must be under {mb} MB.', { mb: MAX_FILE_MB })); setBusy(false); return; }
       const path = `${ctx.profile.id}/${crypto.randomUUID()}.${ext}`;
       const { error } = await supabase.storage.from('papers').upload(path, file, { contentType: file.type });
       if (error) { setMsg(errText(error)); setBusy(false); return; }
@@ -242,7 +243,7 @@ function Seller({ ctx, onChange }) {
           <label className="field">{t('Author (yours or another teacher’s)')}<input value={form.author} onChange={set('author')} maxLength={200} /></label>
           <label className="field">{t('Level')}<input value={form.level} onChange={set('level')} maxLength={100} placeholder={t('e.g. Year 12 · VCE Units 3&4')} /></label>
           <label className="field">{t('Description')}<textarea rows={4} value={form.description} onChange={set('description')} maxLength={5000} /></label>
-          <label className="field">{t('File (PDF, MP3, M4A, ZIP, DOCX · max 50 MB)')}
+          <label className="field">{t('File (PDF, MP3, M4A, ZIP, DOCX · max {mb} MB)', { mb: MAX_FILE_MB })}
             <input type="file" accept=".pdf,.mp3,.m4a,.zip,.docx" onChange={(e) => setFile(e.target.files?.[0] || null)} />
           </label>
           {form.file_path && !file && <p className="small muted">{t('A file is attached. Choose a new one to replace it.')}</p>}

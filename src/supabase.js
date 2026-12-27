@@ -31,6 +31,7 @@ export function errText(e) {
   if (/Failed to fetch|NetworkError/i.test(m)) return 'Cannot reach the server. Check your internet connection.';
   if (/email rate limit|over_email_send_rate_limit|rate limit exceeded/i.test(m)) return 'Too many sign-up or password emails were sent in the last hour, so the school’s email limit was reached. Please try again in an hour, or ask the school office to create the account.';
   if (/For security purposes, you can only request this after/i.test(m)) return 'Please wait a minute before asking for another email.';
+  if (/exceeded the maximum allowed size|payload too large|entity too large|\b413\b/i.test(m)) return 'This file is bigger than the server allows. The school admin can raise the limit in Supabase → Storage → Settings → Upload file size limit (on the Free plan the most is 50 MB per file).';
   if (/User already registered/i.test(m)) return 'This email already has an account. Sign in instead, or use “Forgot password?”.';
   return m;
 }

@@ -4,7 +4,7 @@ import { fmtDay } from '../lib/util.js';
 import { t } from '../i18n.js';
 import { NeedsSetup } from './Setup.jsx';
 import Reader, { canRead } from '../components/Reader.jsx';
-import { FILE_TYPES, FILE_ACCEPT, MAX_FILE_BYTES, fileExt, fmtSize } from '../lib/media.js';
+import { FILE_TYPES, FILE_ACCEPT, MAX_FILE_BYTES, MAX_FILE_MB, fileExt, fmtSize } from '../lib/media.js';
 
 const FileTag = ({ doc }) => <span className="file-ext" aria-hidden="true">{fileExt(doc.file_name)}</span>;
 
@@ -90,7 +90,7 @@ function TeacherDocs({ ctx }) {
     setMsg(''); const ok = [];
     for (const f of [...list]) {
       if (!FILE_TYPES[fileExt(f.name)]) { setMsg(t('“{name}” cannot be attached. Use PDF, Word, PowerPoint, Excel, a picture or audio.', { name: f.name })); continue; }
-      if (f.size > MAX_FILE_BYTES) { setMsg(t('“{name}” is larger than 25 MB.', { name: f.name })); continue; }
+      if (f.size > MAX_FILE_BYTES) { setMsg(t('“{name}” is larger than {mb} MB.', { name: f.name, mb: MAX_FILE_MB })); continue; }
       ok.push(f);
     }
     setFiles((cur) => [...cur, ...ok].slice(0, 10));
@@ -216,7 +216,7 @@ function TeacherDocs({ ctx }) {
               <label className="btn small addfile">{t('Choose files')}
                 <input type="file" multiple accept={FILE_ACCEPT} onChange={(e) => { addFiles(e.target.files); e.target.value = ''; }} />
               </label>
-              <span className="small muted">{t('PDF, Word, PowerPoint, Excel, pictures or audio. Up to 10 at a time, 25 MB each.')}</span>
+              <span className="small muted">{t('PDF, Word, PowerPoint, Excel, pictures or audio. Up to 10 at a time, {mb} MB each.', { mb: MAX_FILE_MB })}</span>
               <span className="small muted">{t('PDFs open as a booklet that students read on the page. Word, PowerPoint and Excel files can only be downloaded, so save them as PDF first.')}</span>
             </div>
             {files.length <= 1 && <label className="field">{t('Title (optional)')}<input value={form.title} onChange={(e) => setForm({ ...form, title: e.target.value })} maxLength={200} placeholder={t('Uses the file name if left empty')} /></label>}
