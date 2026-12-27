@@ -10,11 +10,20 @@ import { fileURLToPath } from 'node:url';
 const ROOT = resolve(fileURLToPath(new URL('.', import.meta.url)), 'dist');
 const PORT = Number(process.env.PORT) || 3000;
 
-// Build the site on first start if the host did not run "npm run build".
-if (!existsSync(join(ROOT, 'index.html'))) {
-  console.log('dist/ not found, building the website…');
-  const { build } = await import('vite');
-  await build();
+// Build the site from the current code every time the server starts, so a new
+// deploy never keeps serving an old dist/ folder (some hosts only restart the app).
+// If building fails, the previous dist/ is served; with none, the server stops.
+// Set SKIP_BUILD=1 to serve dist/ as it is.
+if (process.env.SKIP_BUILD !== '1') {
+  try {
+    console.log('Building the website from the current code…');
+    const { build } = await import('vite');
+    await build({ logLevel: 'warn' });
+  } catch (e) {
+    console.error('Build failed:', e?.message || e);
+    if (!existsSync(join(ROOT, 'index.html'))) throw e;
+    console.error('Serving the previous build instead.');
+  }
 }
 
 const TYPES = {
