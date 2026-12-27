@@ -7,6 +7,8 @@ import ActivityList, { activityText } from './ActivityList.jsx';
 import { t, tl } from '../i18n.js';
 import WaButton from '../components/Wa.jsx';
 import { NeedsSetup } from './Setup.jsx';
+import { uploadWithProgress } from '../lib/upload.js';
+import UploadProgress from '../components/UploadProgress.jsx';
 import { youtubeId, youtubeWatchUrl, FILE_TYPES, FILE_ACCEPT, MAX_FILE_BYTES, MAX_FILE_MB, MAX_FILES, fileExt, fmtSize } from '../lib/media.js';
 
 const blank = () => ({ kind: 'homework', title: '', body: '', link_url: '', video_url: '', attachments: [], copy_work: '', reading_work: '', presenter_id: '', presentation_topic: '', on_date: isoDay(), due_on: addDays(isoDay(), 7) });
@@ -20,6 +22,7 @@ export default function Diary({ ctx }) {
   const [editing, setEditing] = useState(null);
   const [msg, setMsg] = useState('');
   const [files, setFiles] = useState([]); // new files, not uploaded yet
+  const [prog, setProg] = useState(null);
   const [busy, setBusy] = useState(false);
   const teacher = ctx.role === 'teacher';
   const roster = useRoster(teacher ? ctx.cls?.id : null);
@@ -93,14 +96,18 @@ export default function Diary({ ctx }) {
     const before = editing ? (items.find((a) => a.id === editing)?.attachments || []) : [];
     const classId = editing ? items.find((a) => a.id === editing)?.class_id || ctx.cls.id : ctx.cls.id;
     const added = [];
-    for (const f of files) {
+    for (const [i, f] of files.entries()) {
       const ext = fileExt(f.name);
       const path = `${classId}/${crypto.randomUUID()}.${ext}`;
-      setMsg(t('Uploading {name}…', { name: f.name }));
-      const { error: upErr } = await supabase.storage.from('homework').upload(path, f, { contentType: FILE_TYPES[ext] });
-      if (upErr) { await removeStored(added.map((x) => x.path)); setBusy(false); setMsg(t('“{name}” could not be uploaded.', { name: f.name }) + ' ' + errText(upErr)); return; }
+      setMsg('');
+      setProg({ name: f.name, index: i + 1, count: files.length, loaded: 0, total: f.size });
+      const { error: upErr } = await uploadWithProgress('homework', path, f, {
+        contentType: FILE_TYPES[ext], onProgress: (loaded, total) => setProg((p) => p && { ...p, loaded, total }),
+      });
+      if (upErr) { setProg(null); await removeStored(added.map((x) => x.path)); setBusy(false); setMsg(t('“{name}” could not be uploaded.', { name: f.name }) + ' ' + errText(upErr)); return; }
       added.push({ path, name: f.name.slice(0, 200), size: f.size });
     }
+    setProg(null);
     row.attachments = [...form.attachments, ...added];
     const { error } = editing
       ? await supabase.from('activities').update(row).eq('id', editing)
@@ -217,6 +224,7 @@ export default function Diary({ ctx }) {
                   <label className="field">{t('Date')}<input type="date" value={form.on_date} onChange={set('on_date')} required /></label>
                   <label className="field">{form.kind === 'event' ? t('Event date') : t('Due')}<input type="date" value={form.due_on || ''} onChange={set('due_on')} /></label>
                 </div>
+                <UploadProgress p={prog} />
                 {msg && <p className="small" role="status">{msg}</p>}
                 <div className="row">
                   <button className="btn primary" disabled={busy}>{busy ? t('Please wait…') : editing ? t('Save') : t('Post')}</button>

@@ -10,6 +10,9 @@ const { url, key } = settings;
 export const builtIn = true;
 export const configured = Boolean(url && key);
 export const supabase = configured ? createClient(url, key) : null;
+// For uploads that report their progress (src/lib/upload.js).
+export const supabaseUrl = url;
+export const supabaseKey = key;
 export const inApp = /ThiruthiApp/.test(navigator.userAgent);
 
 export function saveServer(u, k) {

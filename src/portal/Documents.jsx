@@ -4,6 +4,8 @@ import { fmtDay } from '../lib/util.js';
 import { t } from '../i18n.js';
 import { NeedsSetup } from './Setup.jsx';
 import Reader, { canRead } from '../components/Reader.jsx';
+import { uploadWithProgress } from '../lib/upload.js';
+import UploadProgress from '../components/UploadProgress.jsx';
 import { FILE_TYPES, FILE_ACCEPT, MAX_FILE_BYTES, MAX_FILE_MB, fileExt, fmtSize } from '../lib/media.js';
 
 const FileTag = ({ doc }) => <span className="file-ext" aria-hidden="true">{fileExt(doc.file_name)}</span>;
@@ -71,6 +73,7 @@ function TeacherDocs({ ctx }) {
   const [pick, setPick] = useState(() => (ctx.cls ? [ctx.cls.id] : []));
   const [msg, setMsg] = useState('');
   const [busy, setBusy] = useState(false);
+  const [prog, setProg] = useState(null);
   const [edit, setEdit] = useState(null);
   const [open, setOpen] = useState(null);
 
@@ -102,12 +105,15 @@ function TeacherDocs({ ctx }) {
     if (!files.length) { setMsg(t('Choose at least one file.')); return; }
     setBusy(true);
     let done = 0;
-    for (const f of files) {
+    for (const [i, f] of files.entries()) {
       const ext = fileExt(f.name);
       const id = crypto.randomUUID();
       const path = `${ctx.profile.id}/${crypto.randomUUID()}.${ext}`;
-      setMsg(t('Uploading {name}…', { name: f.name }));
-      const up = await supabase.storage.from('documents').upload(path, f, { contentType: FILE_TYPES[ext] });
+      setMsg('');
+      setProg({ name: f.name, index: i + 1, count: files.length, loaded: 0, total: f.size });
+      const up = await uploadWithProgress('documents', path, f, {
+        contentType: FILE_TYPES[ext], onProgress: (loaded, total) => setProg((p) => p && { ...p, loaded, total }),
+      });
       if (up.error) { setMsg(t('“{name}” could not be uploaded.', { name: f.name }) + ' ' + errText(up.error)); break; }
       // One file: use the typed title. Several files: each is named after its file.
       const title = (files.length === 1 && form.title.trim()) || f.name.replace(/\.[^.]+$/, '');
@@ -119,6 +125,7 @@ function TeacherDocs({ ctx }) {
       }
       done++;
     }
+    setProg(null);
     setBusy(false);
     if (done === files.length) {
       setMsg(pick.length ? t('Shared. Students and parents get a notification.') : t('Saved. Tick a class below when you want to share it.'));
@@ -159,6 +166,7 @@ function TeacherDocs({ ctx }) {
   return (
     <div className="stack">
       <h2 className="title">{t('Documents')} <span className="ta">· ஆவணங்கள்</span></h2>
+      <UploadProgress p={prog} />
       {msg && <p className="card notice small" role="status">{msg}</p>}
       <div className="grid2">
         <section className="card">

@@ -8,6 +8,8 @@ import WaButton from '../components/Wa.jsx';
 import { siteLink } from '../lib/wa.js';
 import { iosApp } from '../lib/device.js';
 import { MAX_FILE_BYTES, MAX_FILE_MB } from '../lib/media.js';
+import { uploadWithProgress } from '../lib/upload.js';
+import UploadProgress from '../components/UploadProgress.jsx';
 
 const PUBLIC_COLS = 'id, title, description, author, level, kind, price_cents, currency, external_url, active, seller_id, created_at';
 const EXT = { 'application/pdf': 'pdf', 'audio/mpeg': 'mp3', 'audio/mp4': 'm4a', 'audio/x-m4a': 'm4a', 'application/zip': 'zip',
@@ -146,6 +148,7 @@ function Seller({ ctx, onChange }) {
   const [form, setForm] = useState(blank);
   const [editing, setEditing] = useState(null);
   const [file, setFile] = useState(null);
+  const [prog, setProg] = useState(null);
   const [msg, setMsg] = useState('');
   const [busy, setBusy] = useState(false);
   const [grant, setGrant] = useState({ id: null, email: '' });
@@ -175,7 +178,11 @@ function Seller({ ctx, onChange }) {
       if (!ext) { setMsg(t('Upload a PDF, MP3, M4A, ZIP or Word (.docx) file.')); setBusy(false); return; }
       if (file.size > MAX_FILE_BYTES) { setMsg(t('Files must be under {mb} MB.', { mb: MAX_FILE_MB })); setBusy(false); return; }
       const path = `${ctx.profile.id}/${crypto.randomUUID()}.${ext}`;
-      const { error } = await supabase.storage.from('papers').upload(path, file, { contentType: file.type });
+      setProg({ name: file.name, index: 1, count: 1, loaded: 0, total: file.size });
+      const { error } = await uploadWithProgress('papers', path, file, {
+        contentType: file.type, onProgress: (loaded, total) => setProg((p) => p && { ...p, loaded, total }),
+      });
+      setProg(null);
       if (error) { setMsg(errText(error)); setBusy(false); return; }
       if (form.file_path) await supabase.storage.from('papers').remove([form.file_path]);
       file_path = path;
@@ -250,6 +257,7 @@ function Seller({ ctx, onChange }) {
           <label className="field">{t('…or sell through another site (link)')}<input value={form.external_url} onChange={set('external_url')} placeholder="https://" inputMode="url" /></label>
           <label className="row small check"><input type="checkbox" checked={form.active} onChange={set('active')} /> {t('Show in the shop')}</label>
           <label className="row small check rights"><input type="checkbox" checked={form.rights} onChange={set('rights')} /> {t('I wrote this paper, or I have the author’s written permission to share or sell it. It is not an official exam paper copied from VCAA or another exam board.')}</label>
+          <UploadProgress p={prog} />
           {msg && <p className="small" role="status">{msg}</p>}
           <div className="row">
             <button className="btn primary" disabled={busy}>{busy ? t('Saving…') : editing ? t('Save') : t('List item')}</button>

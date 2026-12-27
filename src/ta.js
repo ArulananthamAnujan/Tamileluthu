@@ -1142,4 +1142,9 @@ export default {
   "Tone of your writing": "உங்கள் எழுத்தின் தொனி",
   "Where the tone slips": "தொனி தவறும் இடங்கள்",
   "This file is bigger than the server allows. The school admin can raise the limit in Supabase → Storage → Settings → Upload file size limit (on the Free plan the most is 50 MB per file).": "இந்தக் கோப்பு சேவையகம் அனுமதிக்கும் அளவை விடப் பெரியது. பள்ளி நிர்வாகி Supabase → Storage → Settings → Upload file size limit இல் வரம்பை உயர்த்தலாம் (Free திட்டத்தில் ஒரு கோப்புக்கு அதிகபட்சம் 50 MB).",
+  "Saving {name}…": "{name} சேமிக்கப்படுகிறது…",
+  "{a} of {b}": "{b} இல் {a}",
+  "File {a} of {b}": "கோப்பு {a} / {b}",
+  "Please keep this page open until the upload finishes.": "பதிவேற்றம் முடியும் வரை இந்தப் பக்கத்தைத் திறந்தே வைத்திருங்கள்.",
+  "The upload was stopped.": "பதிவேற்றம் நிறுத்தப்பட்டது.",
 };

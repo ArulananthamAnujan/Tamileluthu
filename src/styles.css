@@ -882,3 +882,11 @@ html[lang="ta"] .essay h4{font-family:var(--f-ta)}
 .slip-better .icon{margin-top:5px;flex:none}
 @media (max-width:600px){.task-grid{grid-template-columns:1fr}.task-grid dd{margin-bottom:4px}.points li{flex-direction:column;gap:4px}}
 @media print{.essay-block.tone,.slips li{break-inside:avoid}.pstat{-webkit-print-color-adjust:exact;print-color-adjust:exact}}
+
+/* File upload progress bar */
+.upload-progress{display:flex;flex-direction:column;gap:8px;border-left:4px solid var(--accent)}
+.upload-progress .up-head{gap:12px;align-items:baseline}
+.upload-progress .up-name{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
+.upload-progress .up-pct{font-weight:700;color:var(--accent);font-variant-numeric:tabular-nums}
+.upload-progress .up-bar{height:12px;border-radius:999px;background:var(--rule);overflow:hidden}
+.upload-progress .up-bar i{display:block;height:100%;border-radius:inherit;background:linear-gradient(90deg,var(--accent),var(--gold));transition:width .25s ease}
